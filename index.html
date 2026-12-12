@@ -1,195 +1,226 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>YANSTREAM - CHZZK LIVE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHZZK Live 720P</title>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
 
 <style>
-* { box-sizing:border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
-  margin:0;
-  background:#080b12;
-  color:white;
-  font-family:Arial,sans-serif;
+    margin: 0;
+    background: #090d16;
+    color: white;
+    font-family: Arial, sans-serif;
 }
 
 header {
-  padding:18px;
-  background:#111827;
-  text-align:center;
-  font-size:22px;
-  font-weight:bold;
-  color:#00e5ff;
+    padding: 18px;
+    text-align: center;
+    background: #111827;
+    border-bottom: 1px solid #263247;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #00e5a0;
+}
+
+.subtitle {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-top: 5px;
 }
 
 .container {
-  max-width:1000px;
-  margin:25px auto;
-  padding:12px;
+    max-width: 1000px;
+    margin: 25px auto;
+    padding: 12px;
 }
 
 .player {
-  background:#000;
-  border-radius:12px;
-  overflow:hidden;
-  border:1px solid #263449;
+    position: relative;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #263247;
 }
 
 video {
-  width:100%;
-  display:block;
-  aspect-ratio:16/9;
-  background:#000;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
 }
 
-.status {
-  padding:15px;
-  background:#111827;
-  border-radius:8px;
-  margin-top:12px;
-  font-size:14px;
+.info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 5px;
+    gap: 10px;
 }
 
-button {
-  width:100%;
-  padding:15px;
-  margin-top:12px;
-  border:0;
-  border-radius:8px;
-  background:#00bcd4;
-  color:#000;
-  font-size:16px;
-  font-weight:bold;
+.live {
+    color: #ff4444;
+    font-weight: bold;
 }
 
 .quality {
-  margin-top:12px;
-  padding:12px;
-  background:#111827;
-  border-radius:8px;
+    background: #123b32;
+    color: #00e5a0;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+#status {
+    text-align: center;
+    color: #9ca3af;
+    font-size: 13px;
+    padding: 12px;
+}
+
+button {
+    background: #00c98b;
+    color: #001b12;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00e5a0;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+footer {
+    text-align: center;
+    color: #687386;
+    font-size: 12px;
+    padding: 25px;
 }
 </style>
 </head>
 
 <body>
 
-<header>YANSTREAM LIVE</header>
+<header>
+    <div class="logo">CHZZK LIVE</div>
+    <div class="subtitle">LIVE STREAMING PLAYER</div>
+</header>
 
 <div class="container">
 
-<div class="player">
-<video id="video" controls playsinline
-       autoplay muted></video>
+    <div class="player">
+        <video id="video"
+            controls
+            autoplay
+            playsinline>
+        </video>
+    </div>
+
+    <div class="info">
+        <span class="live">● LIVE</span>
+        <span class="quality">720P HD</span>
+    </div>
+
+    <div id="status">Menghubungkan ke streaming...</div>
+
+    <div class="actions">
+        <button onclick="playVideo()">▶ PLAY</button>
+        <button onclick="reloadVideo()">↻ RELOAD</button>
+        <button onclick="fullscreen()">⛶ FULLSCREEN</button>
+    </div>
+
 </div>
 
-<div class="status" id="status">
-Menghubungkan ke CHZZK...
-</div>
-
-<button onclick="playStream()">▶ PUTAR LIVE</button>
-
-<div class="quality">
-Kualitas: <span id="quality">Menunggu...</span>
-</div>
-
-</div>
+<footer>
+    CHZZK LIVE PLAYER • 720P HD
+</footer>
 
 <script>
-
-const streamURL = "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0007/qnaz9agx9nudmqhmqeyt9tbwpahrxgdq6vad/bv5tv4oz0fwnepgeyuqtc1yahrxgdq6rez_hls_playlist.m3u8?hdnts=st=1794034468~exp=1794095678~acl=*/qnaz9agx9nudmqhmqeyt9tbwpahrxgdq6vad/*~hmac=c761587d551ca7179a90a7d44e37530cde816a6acf4f9c5f4b4c88e764f3af33";
+const STREAM_URL = "https://livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0002/om37zxr0vphmpjfhqtdng4ckub5ptxzsm0j8/hdntl=exp=1797119942~acl=*%2Fom37zxr0vphmpjfhqtdng4ckub5ptxzsm0j8%2F*~data=hdntl~hmac=44993688d3f0f874910c10736821b8309efcebb28968fc4b03b382dd58e71004/720p/ipncj8otnlx9bk2vldtcsybb5ptxzslx9s_hls_chunklist.m3u8";
 
 const video = document.getElementById("video");
 const statusText = document.getElementById("status");
-const qualityText = document.getElementById("quality");
 
-let hls = null;
+let hls;
 
-function setStatus(message) {
-  statusText.textContent = message;
-}
+function loadStream() {
+    statusText.textContent = "Menghubungkan ke server CHZZK...";
 
-function playStream() {
-
-  if (hls) {
-    hls.destroy();
-    hls = null;
-  }
-
-  setStatus("Menghubungkan ke server CHZZK...");
-
-  if (Hls.isSupported()) {
-
-    hls = new Hls({
-      enableWorker: true,
-      lowLatencyMode: true,
-      liveSyncDurationCount: 3,
-      startLevel: -1,
-      capLevelToPlayerSize: false,
-      maxBufferLength: 30
-    });
-
-    hls.loadSource(streamURL);
-    hls.attachMedia(video);
-
-    hls.on(Hls.Events.MANIFEST_PARSED, function() {
-
-      setStatus("LIVE TERHUBUNG - CHZZK");
-
-      qualityText.textContent =
-        hls.levels.length + " pilihan kualitas";
-
-      video.play().catch(() => {
-        setStatus("Stream siap. Tekan tombol PUTAR LIVE.");
-      });
-
-    });
-
-    hls.on(Hls.Events.LEVEL_SWITCHED, function(event, data) {
-      const level = hls.levels[data.level];
-      if (level) {
-        qualityText.textContent =
-          level.height + "p";
-      }
-    });
-
-    hls.on(Hls.Events.ERROR, function(event, data) {
-
-      if (!data.fatal) return;
-
-      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-        setStatus("Koneksi bermasalah. Mencoba ulang...");
-        hls.startLoad();
-
-      } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-        setStatus("Memperbaiki media...");
-        hls.recoverMediaError();
-
-      } else {
-        setStatus("Gagal memutar. Periksa URL atau token stream.");
+    if (hls) {
         hls.destroy();
-        hls = null;
-      }
+    }
 
-    });
+    if (Hls.isSupported()) {
+        hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: true,
+            maxBufferLength: 30
+        });
 
-  } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        hls.loadSource(STREAM_URL);
+        hls.attachMedia(video);
 
-    video.src = streamURL;
-    video.play().catch(() => {
-      setStatus("Tekan tombol PUTAR LIVE.");
-    });
+        hls.on(Hls.Events.MANIFEST_PARSED, function() {
+            statusText.textContent = "Streaming 720P siap diputar";
+            video.play().catch(() => {
+                statusText.textContent = "Tekan tombol PLAY";
+            });
+        });
 
-  } else {
-    setStatus("Browser tidak mendukung HLS.");
-  }
+        hls.on(Hls.Events.ERROR, function(event, data) {
+            if (data.fatal) {
+                statusText.textContent =
+                    "Koneksi gagal: " + data.details;
+            }
+        });
+
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = STREAM_URL;
+        statusText.textContent = "Streaming siap diputar";
+    } else {
+        statusText.textContent = "Browser tidak mendukung HLS";
+    }
 }
 
-playStream();
+function playVideo() {
+    video.play().catch(() => {
+        statusText.textContent = "Tidak dapat memulai pemutaran";
+    });
+}
 
+function reloadVideo() {
+    loadStream();
+}
+
+function fullscreen() {
+    if (video.requestFullscreen) {
+        video.requestFullscreen();
+    } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen();
+    }
+}
+
+loadStream();
 </script>
 
 </body>
