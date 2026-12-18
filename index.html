@@ -6,156 +6,85 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Megawati Redspark Live</title>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#101010;
- color:white;
- font-family:Arial,sans-serif;
+ margin:0;background:#101010;color:white;
+ font-family:Arial,sans-serif
 }
 header{
- background:#c90020;
- padding:18px;
- text-align:center;
- font-size:22px;
- font-weight:bold;
+ background:#c90020;padding:18px;
+ text-align:center;font-size:23px;font-weight:bold
 }
-.container{
- max-width:900px;
- margin:auto;
- padding:15px;
-}
-.player{
- background:#000;
- border-radius:10px;
- overflow:hidden;
-}
-video{
- width:100%;
- aspect-ratio:16/9;
- display:block;
- background:#000;
-}
-.panel{
- background:#202020;
- padding:16px;
- border-radius:10px;
- margin-top:15px;
-}
-label{
- display:block;
- margin-bottom:10px;
- font-weight:bold;
-}
+.container{max-width:900px;margin:auto;padding:15px}
+.player{background:#000;border-radius:10px;overflow:hidden}
+video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.panel{background:#202020;padding:16px;border-radius:10px;margin-top:15px}
+label{display:block;margin-bottom:10px;font-weight:bold}
 select,button{
- width:100%;
- padding:13px;
- border:0;
- border-radius:7px;
- font-size:15px;
+ width:100%;padding:13px;border:0;border-radius:7px;
+ font-size:15px
 }
-select{
- background:#333;
- color:white;
-}
-button{
- background:#c90020;
- color:white;
- margin-top:12px;
- font-weight:bold;
- cursor:pointer;
-}
-.status{
- color:#bbb;
- font-size:13px;
- margin-top:12px;
-}
-footer{
- text-align:center;
- color:#777;
- font-size:12px;
- margin:30px 0;
-}
+select{background:#333;color:white}
+button{background:#c90020;color:white;margin-top:12px;font-weight:bold}
+.status{color:#bbb;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#777;font-size:12px;margin:30px 0}
 </style>
 </head>
-
 <body>
 
 <header>MEGAWATI REDSPARK</header>
 
 <div class="container">
-
  <div class="player">
   <video id="video" controls playsinline></video>
  </div>
 
  <div class="panel">
-
-  <label for="quality">PILIH RESOLUSI</label>
-
+  <label for="quality">PILIH KUALITAS VIDEO</label>
   <select id="quality">
-   <option value="1080">1080p HD</option>
-   <option value="360" disabled>360p - URL belum tersedia</option>
-   <option value="480" disabled>480p - URL belum tersedia</option>
-   <option value="720" disabled>720p - URL belum tersedia</option>
+   <option value="1080">1080p - Full HD</option>
+   <option value="720">720p - HD</option>
+   <option value="480">480p - SD</option>
   </select>
 
   <button onclick="startPlayer()">REFRESH STREAMING</button>
-
-  <div class="status" id="status">
-   Menyiapkan streaming 1080p...
-  </div>
-
+  <div class="status" id="status">Menghubungkan...</div>
  </div>
 
- <footer>
-  MEGAWATI REDSPARK LIVE PLAYER
- </footer>
-
+ <footer>MEGAWATI REDSPARK LIVE PLAYER</footer>
 </div>
 
 <script>
-
 const streams = {
+ "1080": "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0003/6flkwbyxioey2bq82ykktk7mii4jv1vixlvj/hdntl=exp=1797649007~acl=*%2F6flkwbyxioey2bq82ykktk7mii4jv1vixlvj%2F*~data=hdntl~hmac=8bfb79346e19f699464675eedc7da368cc880fc6d0c7d7bac5ce0737ddee0d43/1080p/3dphi5mq5hkf9pxsw9zuwbwi4jv1vixhk2_chunklist.m3u8",
 
- "1080":
- "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0003/6flkwbyxioey2bq82ykktk7mii4jv1vixlvj/hdntl=exp=1797649007~acl=*%2F6flkwbyxioey2bq82ykktk7mii4jv1vixlvj%2F*~data=hdntl~hmac=8bfb79346e19f699464675eedc7da368cc880fc6d0c7d7bac5ce0737ddee0d43/1080p/3dphi5mq5hkf9pxsw9zuwbwi4jv1vixhk2_chunklist.m3u8"
+ "720": "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0003/6flkwbyxioey2bq82ykktk7mii4jv1vixlvj/hdntl=exp=1797649007~acl=*%2F6flkwbyxioey2bq82ykktk7mii4jv1vixlvj%2F*~data=hdntl~hmac=8bfb79346e19f699464675eedc7da368cc880fc6d0c7d7bac5ce0737ddee0d43/720p/3dphi5mq5hkf9pxsw9zuwbwi4jv1vixhk2_chunklist.m3u8",
 
+ "480": "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0003/6flkwbyxioey2bq82ykktk7mii4jv1vixlvj/hdntl=exp=1797649007~acl=*%2F6flkwbyxioey2bq82ykktk7mii4jv1vixlvj%2F*~data=hdntl~hmac=8bfb79346e19f699464675eedc7da368cc880fc6d0c7d7bac5ce0737ddee0d43/480p/3dphi5mq5hkf9pxsw9zuwbwi4jv1vixhk2_chunklist.m3u8"
 };
 
-const video = document.getElementById("video");
-const quality = document.getElementById("quality");
-const statusText = document.getElementById("status");
+const video=document.getElementById("video");
+const quality=document.getElementById("quality");
+const statusText=document.getElementById("status");
 
-let hls = null;
+let hls=null;
 
 function startPlayer(){
+ const selected=quality.value;
+ const url=streams[selected];
+ const wasPlaying=!video.paused;
 
- const selected = quality.value;
- const url = streams[selected];
-
- if(!url){
-  statusText.textContent = "URL resolusi belum tersedia.";
-  return;
- }
-
- if(hls){
-  hls.destroy();
-  hls = null;
- }
+ if(hls){hls.destroy();hls=null;}
 
  video.pause();
  video.removeAttribute("src");
  video.load();
 
- statusText.textContent =
- "Menghubungkan ke streaming " + selected + "p...";
+ statusText.textContent="Memuat resolusi "+selected+"p...";
 
  if(Hls.isSupported()){
-
-  hls = new Hls({
+  hls=new Hls({
    enableWorker:true,
    maxBufferLength:30
   });
@@ -164,38 +93,31 @@ function startPlayer(){
   hls.attachMedia(video);
 
   hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-   statusText.textContent =
-   "Streaming " + selected + "p siap diputar.";
-   video.play().catch(()=>{
-    statusText.textContent =
-    "Streaming siap. Tekan tombol Play.";
-   });
+   statusText.textContent="Resolusi "+selected+"p siap.";
+   if(wasPlaying || !video.paused){
+    video.play().catch(()=>{});
+   }
   });
 
   hls.on(Hls.Events.ERROR,(event,data)=>{
    if(data.fatal){
-    statusText.textContent =
-    "Gagal memuat video. Periksa URL atau koneksi.";
+    statusText.textContent="Gagal memuat. Periksa URL atau token streaming.";
    }
   });
 
  }else if(video.canPlayType("application/vnd.apple.mpegurl")){
-
-  video.src = url;
+  video.src=url;
   video.addEventListener("loadedmetadata",()=>{
-   statusText.textContent = "Streaming siap diputar.";
+   statusText.textContent="Resolusi "+selected+"p siap.";
+   if(wasPlaying) video.play().catch(()=>{});
   },{once:true});
-
  }else{
-  statusText.textContent = "Browser tidak mendukung HLS.";
+  statusText.textContent="Browser tidak mendukung HLS.";
  }
-
 }
 
 quality.addEventListener("change",startPlayer);
-
 startPlayer();
-
 </script>
 
 </body>
