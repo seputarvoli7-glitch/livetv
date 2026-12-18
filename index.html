@@ -3,225 +3,199 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CHZZK Live 720P</title>
-
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Megawati Redspark Live</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
 
 <style>
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
 }
-
-body {
-    margin: 0;
-    background: #090d16;
-    color: white;
-    font-family: Arial, sans-serif;
+header{
+ background:#c90020;
+ padding:18px;
+ text-align:center;
+ font-size:22px;
+ font-weight:bold;
 }
-
-header {
-    padding: 18px;
-    text-align: center;
-    background: #111827;
-    border-bottom: 1px solid #263247;
+.container{
+ max-width:900px;
+ margin:auto;
+ padding:15px;
 }
-
-.logo {
-    font-size: 23px;
-    font-weight: bold;
-    color: #00e5a0;
+.player{
+ background:#000;
+ border-radius:10px;
+ overflow:hidden;
 }
-
-.subtitle {
-    font-size: 12px;
-    color: #9ca3af;
-    margin-top: 5px;
+video{
+ width:100%;
+ aspect-ratio:16/9;
+ display:block;
+ background:#000;
 }
-
-.container {
-    max-width: 1000px;
-    margin: 25px auto;
-    padding: 12px;
+.panel{
+ background:#202020;
+ padding:16px;
+ border-radius:10px;
+ margin-top:15px;
 }
-
-.player {
-    position: relative;
-    background: #000;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #263247;
+label{
+ display:block;
+ margin-bottom:10px;
+ font-weight:bold;
 }
-
-video {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #000;
+select,button{
+ width:100%;
+ padding:13px;
+ border:0;
+ border-radius:7px;
+ font-size:15px;
 }
-
-.info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 15px 5px;
-    gap: 10px;
+select{
+ background:#333;
+ color:white;
 }
-
-.live {
-    color: #ff4444;
-    font-weight: bold;
+button{
+ background:#c90020;
+ color:white;
+ margin-top:12px;
+ font-weight:bold;
+ cursor:pointer;
 }
-
-.quality {
-    background: #123b32;
-    color: #00e5a0;
-    padding: 7px 12px;
-    border-radius: 6px;
-    font-size: 13px;
+.status{
+ color:#bbb;
+ font-size:13px;
+ margin-top:12px;
 }
-
-#status {
-    text-align: center;
-    color: #9ca3af;
-    font-size: 13px;
-    padding: 12px;
-}
-
-button {
-    background: #00c98b;
-    color: #001b12;
-    border: none;
-    padding: 12px 20px;
-    border-radius: 7px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #00e5a0;
-}
-
-.actions {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin: 15px 0;
-}
-
-footer {
-    text-align: center;
-    color: #687386;
-    font-size: 12px;
-    padding: 25px;
+footer{
+ text-align:center;
+ color:#777;
+ font-size:12px;
+ margin:30px 0;
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <div class="logo">CHZZK LIVE</div>
-    <div class="subtitle">LIVE STREAMING PLAYER</div>
-</header>
+<header>MEGAWATI REDSPARK</header>
 
 <div class="container">
 
-    <div class="player">
-        <video id="video"
-            controls
-            autoplay
-            playsinline>
-        </video>
-    </div>
+ <div class="player">
+  <video id="video" controls playsinline></video>
+ </div>
 
-    <div class="info">
-        <span class="live">● LIVE</span>
-        <span class="quality">720P HD</span>
-    </div>
+ <div class="panel">
 
-    <div id="status">Menghubungkan ke streaming...</div>
+  <label for="quality">PILIH RESOLUSI</label>
 
-    <div class="actions">
-        <button onclick="playVideo()">▶ PLAY</button>
-        <button onclick="reloadVideo()">↻ RELOAD</button>
-        <button onclick="fullscreen()">⛶ FULLSCREEN</button>
-    </div>
+  <select id="quality">
+   <option value="1080">1080p HD</option>
+   <option value="360" disabled>360p - URL belum tersedia</option>
+   <option value="480" disabled>480p - URL belum tersedia</option>
+   <option value="720" disabled>720p - URL belum tersedia</option>
+  </select>
+
+  <button onclick="startPlayer()">REFRESH STREAMING</button>
+
+  <div class="status" id="status">
+   Menyiapkan streaming 1080p...
+  </div>
+
+ </div>
+
+ <footer>
+  MEGAWATI REDSPARK LIVE PLAYER
+ </footer>
 
 </div>
 
-<footer>
-    CHZZK LIVE PLAYER • 720P HD
-</footer>
+<script>
 
-<script> 
-const STREAM_URL = "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0002/fgy4ymhmy36cvmhi3wiuqfdk9bf27smh3oeg/hdntl=exp=1797476293~acl=*%2Ffgy4ymhmy36cvmhi3wiuqfdk9bf27smh3oeg%2F*~data=hdntl~hmac=410785d88c8ee9fc0af6c80754007f1248dc767575ee692bb08397675253d3bb/720p/okcniwowfxi2oligrle3f6rbf27smh3kbe_chunklist.m3u8";
+const streams = {
 
+ "1080":
+ "https://nvelop-livecloud.pstatic.net/chzzk/lip2_kr/cflexnmss2u0003/6flkwbyxioey2bq82ykktk7mii4jv1vixlvj/hdntl=exp=1797649007~acl=*%2F6flkwbyxioey2bq82ykktk7mii4jv1vixlvj%2F*~data=hdntl~hmac=8bfb79346e19f699464675eedc7da368cc880fc6d0c7d7bac5ce0737ddee0d43/1080p/3dphi5mq5hkf9pxsw9zuwbwi4jv1vixhk2_chunklist.m3u8"
+
+};
 
 const video = document.getElementById("video");
+const quality = document.getElementById("quality");
 const statusText = document.getElementById("status");
 
-let hls;
+let hls = null;
 
-function loadStream() {
-    statusText.textContent = "Menghubungkan ke server CHZZK...";
+function startPlayer(){
 
-    if (hls) {
-        hls.destroy();
-    }
+ const selected = quality.value;
+ const url = streams[selected];
 
-    if (Hls.isSupported()) {
-        hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: true,
-            maxBufferLength: 30
-        });
+ if(!url){
+  statusText.textContent = "URL resolusi belum tersedia.";
+  return;
+ }
 
-        hls.loadSource(STREAM_URL);
-        hls.attachMedia(video);
+ if(hls){
+  hls.destroy();
+  hls = null;
+ }
 
-        hls.on(Hls.Events.MANIFEST_PARSED, function() {
-            statusText.textContent = "Streaming 720P siap diputar";
-            video.play().catch(() => {
-                statusText.textContent = "Tekan tombol PLAY";
-            });
-        });
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
 
-        hls.on(Hls.Events.ERROR, function(event, data) {
-            if (data.fatal) {
-                statusText.textContent =
-                    "Koneksi gagal: " + data.details;
-            }
-        });
+ statusText.textContent =
+ "Menghubungkan ke streaming " + selected + "p...";
 
-    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = STREAM_URL;
-        statusText.textContent = "Streaming siap diputar";
-    } else {
-        statusText.textContent = "Browser tidak mendukung HLS";
-    }
+ if(Hls.isSupported()){
+
+  hls = new Hls({
+   enableWorker:true,
+   maxBufferLength:30
+  });
+
+  hls.loadSource(url);
+  hls.attachMedia(video);
+
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+   statusText.textContent =
+   "Streaming " + selected + "p siap diputar.";
+   video.play().catch(()=>{
+    statusText.textContent =
+    "Streaming siap. Tekan tombol Play.";
+   });
+  });
+
+  hls.on(Hls.Events.ERROR,(event,data)=>{
+   if(data.fatal){
+    statusText.textContent =
+    "Gagal memuat video. Periksa URL atau koneksi.";
+   }
+  });
+
+ }else if(video.canPlayType("application/vnd.apple.mpegurl")){
+
+  video.src = url;
+  video.addEventListener("loadedmetadata",()=>{
+   statusText.textContent = "Streaming siap diputar.";
+  },{once:true});
+
+ }else{
+  statusText.textContent = "Browser tidak mendukung HLS.";
+ }
+
 }
 
-function playVideo() {
-    video.play().catch(() => {
-        statusText.textContent = "Tidak dapat memulai pemutaran";
-    });
-}
+quality.addEventListener("change",startPlayer);
 
-function reloadVideo() {
-    loadStream();
-}
+startPlayer();
 
-function fullscreen() {
-    if (video.requestFullscreen) {
-        video.requestFullscreen();
-    } else if (video.webkitEnterFullscreen) {
-        video.webkitEnterFullscreen();
-    }
-}
-
-loadStream();
 </script>
 
 </body>
