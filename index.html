@@ -1,134 +1,457 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Megawati Redspark Live</title>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#101010;color:white;
- font-family:Arial,sans-serif
+* {
+ box-sizing: border-box;
 }
-header{
- background:#c90020;padding:18px;
- text-align:center;font-size:23px;font-weight:bold
+
+body {
+ margin: 0;
+ background: #101010;
+ color: #fff;
+ font-family: Arial, sans-serif;
 }
-.container{max-width:900px;margin:auto;padding:15px}
-.player{background:#000;border-radius:10px;overflow:hidden}
-video{width:100%;aspect-ratio:16/9;display:block;background:#000}
-.panel{background:#202020;padding:16px;border-radius:10px;margin-top:15px}
-label{display:block;margin-bottom:10px;font-weight:bold}
-select,button{
- width:100%;padding:13px;border:0;border-radius:7px;
- font-size:15px
+
+header {
+ background: linear-gradient(135deg,#c90020,#8b0015);
+ padding: 20px 15px;
+ text-align: center;
+ font-size: 24px;
+ font-weight: bold;
+ letter-spacing: 1px;
 }
-select{background:#333;color:white}
-button{background:#c90020;color:white;margin-top:12px;font-weight:bold}
-.status{color:#bbb;font-size:13px;margin-top:12px}
-footer{text-align:center;color:#777;font-size:12px;margin:30px 0}
+
+.container {
+ max-width: 900px;
+ margin: auto;
+ padding: 15px;
+}
+
+.player {
+ background: #000;
+ border-radius: 12px;
+ overflow: hidden;
+ box-shadow: 0 4px 20px #000;
+}
+
+video {
+ width: 100%;
+ aspect-ratio: 16/9;
+ display: block;
+ background: #000;
+}
+
+.panel {
+ background: #202020;
+ padding: 16px;
+ border-radius: 12px;
+ margin-top: 15px;
+}
+
+label {
+ display: block;
+ margin-bottom: 10px;
+ font-size: 14px;
+ font-weight: bold;
+}
+
+select, button {
+ width: 100%;
+ padding: 14px;
+ border: 0;
+ border-radius: 8px;
+ font-size: 15px;
+ cursor: pointer;
+}
+
+select {
+ background: #333;
+ color: white;
+ outline: none;
+}
+
+button {
+ color: white;
+ margin-top: 10px;
+ font-weight: bold;
+}
+
+button:active {
+ transform: scale(.98);
+}
+
+.play {
+ background: #16803c;
+}
+
+.refresh {
+ background: #c90020;
+}
+
+.status {
+ background: #151515;
+ color: #bbb;
+ font-size: 13px;
+ line-height: 1.6;
+ margin-top: 14px;
+ padding: 12px;
+ border-radius: 7px;
+ overflow-wrap: anywhere;
+}
+
+.info {
+ color: #888;
+ font-size: 12px;
+ margin-top: 12px;
+ line-height: 1.5;
+}
+
+footer {
+ text-align: center;
+ color: #777;
+ font-size: 12px;
+ margin: 30px 0;
+}
 </style>
 </head>
+
 <body>
 
 <header>MEGAWATI REDSPARK</header>
 
 <div class="container">
+
  <div class="player">
-  <video id="video" controls playsinline></video>
+  <video
+   id="video"
+   controls
+   playsinline
+   webkit-playsinline
+   preload="auto">
+  </video>
  </div>
 
  <div class="panel">
+
   <label for="quality">PILIH KUALITAS VIDEO</label>
+
   <select id="quality">
    <option value="1080">1080p - Full HD</option>
    <option value="720">720p - HD</option>
    <option value="480">480p - SD</option>
-   <option value="360">360p - agakburik</option>
+   <option value="360">360p - Hemat Data</option>
   </select>
 
-  <button onclick="startPlayer()">REFRESH STREAMING</button>
-  <div class="status" id="status">Menghubungkan...</div>
+  <button class="play" id="playBtn">
+   ▶ PUTAR STREAMING
+  </button>
+
+  <button class="refresh" id="refreshBtn">
+   🔄 REFRESH STREAMING
+  </button>
+
+  <div class="status" id="status">
+   Menghubungkan streaming...
+  </div>
+
+  <div class="info">
+   Jika video belum berjalan, tekan tombol PUTAR STREAMING.
+   Suara dapat diaktifkan melalui kontrol video.
+  </div>
+
  </div>
 
- <footer>MEGAWATI REDSPARK LIVE PLAYER</footer>
+ <footer>
+  MEGAWATI REDSPARK LIVE PLAYER
+ </footer>
+
 </div>
 
 <script>
 
-
-
-
 const streams = {
-  "1080": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/1080p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
 
-  "720": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/720p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
+ "1080": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/1080p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
 
-  "480": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/480p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
+ "720": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/720p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
 
-  "360": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/360p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8"
+ "480": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/480p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8",
+
+ "360": "https://ex-nlive-streaming.navercdn.com/chzzk/lip2_kr/cflexnmss2u0002/wxgdiuqgungubzot8evmejzrs7mxn2cf3nvp/hdntl=st%3d1798105426%7eexp%3d1798166636%7eacl%3d%2a%2fwxgdiuqgungubzot8evmejzrs7mxn2cf3nvp%2f%2a%7edata%3dhdntl%7ehmac%3d4c440248fe3e78aec4964b2695bdba0465e04aa42bab3f28e6cf05e64c3bac40/360p/j4gh0pc6vol2bjhnua4nwf97mxn2cf3l7g_hls_chunklist.m3u8"
+
 };
 
+const video = document.getElementById("video");
+const quality = document.getElementById("quality");
+const status = document.getElementById("status");
+const playBtn = document.getElementById("playBtn");
+const refreshBtn = document.getElementById("refreshBtn");
 
+let hls = null;
+let generation = 0;
+let mediaRetries = 0;
 
+video.muted = true;
 
+function setStatus(message, type = "normal") {
+ status.textContent = message;
 
-const video=document.getElementById("video");
-const quality=document.getElementById("quality");
-const statusText=document.getElementById("status");
+ if (type === "success") {
+  status.style.color = "#4ade80";
+ } else if (type === "error") {
+  status.style.color = "#ff7070";
+ } else {
+  status.style.color = "#bbb";
+ }
+}
 
-let hls=null;
+function getExpiry(url) {
+ const match = url.match(/exp%3d(\d+)/i);
 
-function startPlayer(){
- const selected=quality.value;
- const url=streams[selected];
- const wasPlaying=!video.paused;
+ if (!match) return null;
 
- if(hls){hls.destroy();hls=null;}
+ return Number(match[1]) * 1000;
+}
+
+async function playVideo() {
+ try {
+  await video.play();
+  setStatus(
+   "🟢 Streaming berjalan • " +
+   quality.value + "p",
+   "success"
+  );
+ } catch (error) {
+  setStatus(
+   "Tekan PUTAR STREAMING atau tombol Play pada video. " +
+   error.name
+  );
+ }
+}
+
+function startPlayer(autoPlay = true) {
+
+ const currentGeneration = ++generation;
+ const selected = quality.value;
+ const url = streams[selected];
+
+ if (!url) {
+  setStatus("URL streaming tidak tersedia.", "error");
+  return;
+ }
+
+ const expiry = getExpiry(url);
+
+ if (expiry && Date.now() >= expiry) {
+  setStatus(
+   "🔴 Token streaming sudah kedaluwarsa. " +
+   "Ganti dengan URL CHZZK terbaru.",
+   "error"
+  );
+  return;
+ }
+
+ mediaRetries = 0;
+
+ if (hls) {
+  hls.destroy();
+  hls = null;
+ }
 
  video.pause();
  video.removeAttribute("src");
  video.load();
 
- statusText.textContent="Memuat resolusi "+selected+"p...";
+ setStatus(
+  "⏳ Menghubungkan resolusi " + selected + "p..."
+ );
 
- if(Hls.isSupported()){
-  hls=new Hls({
-   enableWorker:true,
-   maxBufferLength:30
+ if (
+  typeof Hls !== "undefined" &&
+  Hls.isSupported()
+ ) {
+
+  const instance = new Hls({
+   enableWorker: true,
+   lowLatencyMode: true,
+   maxBufferLength: 30,
+   backBufferLength: 30,
+   manifestLoadingTimeOut: 20000,
+   manifestLoadingMaxRetry: 3,
+   manifestLoadingRetryDelay: 1500,
+   fragLoadingTimeOut: 20000,
+   fragLoadingMaxRetry: 3,
+   fragLoadingRetryDelay: 1000
   });
 
-  hls.loadSource(url);
-  hls.attachMedia(video);
+  hls = instance;
 
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>{
-   statusText.textContent="Resolusi "+selected+"p siap.";
-   if(wasPlaying || !video.paused){
-    video.play().catch(()=>{});
+  instance.on(Hls.Events.MEDIA_ATTACHED, function() {
+   if (currentGeneration !== generation) return;
+   instance.loadSource(url);
+  });
+
+  instance.on(Hls.Events.MANIFEST_PARSED, function() {
+   if (currentGeneration !== generation) return;
+
+   setStatus(
+    "🟢 Resolusi " + selected + "p siap",
+    "success"
+   );
+
+   if (autoPlay) playVideo();
+  });
+
+  instance.on(Hls.Events.ERROR, function(event, data) {
+
+   if (currentGeneration !== generation) return;
+
+   console.error("HLS ERROR", data);
+
+   const code = data.response?.code || "";
+   const detail = data.details || "unknownError";
+
+   if (!data.fatal) {
+    setStatus(
+     "⏳ Mencoba kembali: " + detail +
+     (code ? " | HTTP " + code : "")
+    );
+    return;
+   }
+
+   if (
+    data.type === Hls.ErrorTypes.MEDIA_ERROR &&
+    mediaRetries < 2
+   ) {
+    mediaRetries++;
+
+    setStatus(
+     "⚠️ Memperbaiki pemutaran video (" +
+     mediaRetries + "/2)"
+    );
+
+    instance.recoverMediaError();
+    return;
+   }
+
+   let message =
+    "🔴 " + detail +
+    (code ? " | HTTP " + code : "");
+
+   if (code === 403) {
+    message +=
+     " | Akses CDN ditolak atau token tidak diterima.";
+   } else if (code === 404) {
+    message +=
+     " | Manifest tidak ditemukan.";
+   } else if (
+    data.type === Hls.ErrorTypes.NETWORK_ERROR
+   ) {
+    message +=
+     " | Periksa URL, koneksi atau izin CORS CDN.";
+   }
+
+   setStatus(message, "error");
+
+   instance.destroy();
+
+   if (hls === instance) {
+    hls = null;
    }
   });
 
-  hls.on(Hls.Events.ERROR,(event,data)=>{
-   if(data.fatal){
-    statusText.textContent="Gagal memuat. Periksa URL atau token streaming.";
-   }
-  });
+  instance.attachMedia(video);
 
- }else if(video.canPlayType("application/vnd.apple.mpegurl")){
-  video.src=url;
-  video.addEventListener("loadedmetadata",()=>{
-   statusText.textContent="Resolusi "+selected+"p siap.";
-   if(wasPlaying) video.play().catch(()=>{});
-  },{once:true});
- }else{
-  statusText.textContent="Browser tidak mendukung HLS.";
+ } else if (
+  video.canPlayType(
+   "application/vnd.apple.mpegurl"
+  )
+ ) {
+
+  video.src = url;
+
+  video.onloadedmetadata = function() {
+   if (currentGeneration !== generation) return;
+
+   setStatus(
+    "🟢 Resolusi " + selected + "p siap",
+    "success"
+   );
+
+   if (autoPlay) playVideo();
+  };
+
+  video.onerror = function() {
+   if (currentGeneration !== generation) return;
+
+   const code = video.error
+    ? video.error.code
+    : "unknown";
+
+   setStatus(
+    "🔴 Gagal memuat video. Media Error: " + code,
+    "error"
+   );
+  };
+
+  video.load();
+
+ } else {
+
+  setStatus(
+   "🔴 Browser tidak mendukung HLS atau hls.js gagal dimuat.",
+   "error"
+  );
  }
 }
 
-quality.addEventListener("change",startPlayer);
-startPlayer();
+quality.addEventListener("change", function() {
+ startPlayer(true);
+});
+
+refreshBtn.addEventListener("click", function() {
+ startPlayer(true);
+});
+
+playBtn.addEventListener("click", function() {
+ if (video.readyState > 0) {
+  playVideo();
+ } else {
+  startPlayer(true);
+ }
+});
+
+video.addEventListener("playing", function() {
+ setStatus(
+  "🟢 Streaming berjalan • " +
+  quality.value + "p",
+  "success"
+ );
+});
+
+video.addEventListener("waiting", function() {
+ if (video.readyState > 0) {
+  setStatus("⏳ Buffering...");
+ }
+});
+
+video.addEventListener("stalled", function() {
+ setStatus("⏳ Koneksi streaming tersendat...");
+});
+
+video.addEventListener("error", function() {
+ console.warn("Video error:", video.error);
+});
+
+startPlayer(true);
+
 </script>
 
 </body>
